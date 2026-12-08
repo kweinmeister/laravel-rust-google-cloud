@@ -83,7 +83,7 @@ impl TicketTriager for GeminiTriager {
         let generation_config = GenerationConfig::new()
             .set_response_mime_type("application/json")
             .set_temperature(0.1_f32)
-            .set_max_output_tokens(256);
+            .set_max_output_tokens(1024);
 
         let response = self
             .client
