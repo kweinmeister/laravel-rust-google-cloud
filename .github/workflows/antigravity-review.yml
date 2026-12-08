@@ -7,23 +7,24 @@ on:
     types: [opened, reopened]
   workflow_dispatch:
 
+permissions: {}
+
 concurrency:
-  group: '${{ github.workflow }}-${{ github.event.pull_request.number || github.ref_name }}'
+  group: '${{ github.workflow }}-${{ github.ref }}'
   cancel-in-progress: true
 
 jobs:
   antigravity-review:
     if: >-
       github.event_name == 'workflow_dispatch' ||
-      (github.event.pull_request.head.repo.fork == false &&
-      github.actor != 'dependabot[bot]')
+      (github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]')
     runs-on: 'ubuntu-latest'
     timeout-minutes: 20
 
     permissions:
       contents: 'read'
       pull-requests: 'write'
-      issues: 'write'
 
     steps:
       - name: 'Checkout Repository'
@@ -36,8 +37,8 @@ jobs:
         id: 'agy_pr_review'
         with:
           api-key: '${{ secrets.GEMINI_API_KEY }}'
-          github-token: '${{ secrets.GITHUB_TOKEN || github.token }}'
+          github-token: '${{ github.token }}'
           mode: 'review'
           prompt: '/antigravity-review'
-          trust-workspace: 'true'
+          trust-workspace: 'false'
           sandbox-profile: 'true'
