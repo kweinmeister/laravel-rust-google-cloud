@@ -117,6 +117,33 @@ async fn triage_job_failed_hook_routes_ticket_to_needs_review(_app: Application)
 }
 
 #[laravel::test]
+async fn triage_job_skips_already_triaged_tickets(app: Application) -> laravel::Result<()> {
+    let ticket = Ticket::factory()
+        .state(|t, _| {
+            t.status(TicketStatus::Triaged)
+                .priority(TicketPriority::Low)
+                .category(TicketCategory::FeatureRequest)
+                .summary("Already triaged.")
+        })
+        .create()
+        .await?;
+
+    app.swap_as::<dyn TicketTriager>(FakeTriager::failing("should not be called for non-pending tickets"));
+
+    app.job(TriageTicket { ticket: ticket.clone() })
+        .await
+        .assert_succeeded();
+
+    let unchanged = Ticket::find_or_fail(ticket.id).await?;
+    assert_eq!(unchanged.status, TicketStatus::Triaged);
+    assert_eq!(unchanged.priority, Some(TicketPriority::Low));
+    assert_eq!(unchanged.category, Some(TicketCategory::FeatureRequest));
+    assert_eq!(unchanged.summary.as_deref(), Some("Already triaged."));
+
+    Ok(())
+}
+
+#[laravel::test]
 #[ignore = "Calls live Gemini platform via ADC; run with `cargo test --test triage_ticket_job -- --ignored --nocapture`"]
 async fn triage_job_calls_live_gemini_platform(app: Application) -> laravel::Result<()> {
     let ticket = Ticket::factory()

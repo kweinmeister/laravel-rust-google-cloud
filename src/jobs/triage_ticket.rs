@@ -19,6 +19,10 @@ pub struct TriageTicket {
 )]
 impl TriageTicket {
     pub async fn handle(mut self, triager: Inject<dyn TicketTriager>) -> laravel::Result<()> {
+        if self.ticket.status != TicketStatus::Pending {
+            return Ok(());
+        }
+
         match triager.triage(&self.ticket.subject, &self.ticket.body).await {
             Ok(decision) => {
                 update!(self.ticket {

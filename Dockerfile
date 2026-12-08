@@ -12,7 +12,7 @@ ENV CARGO_PROFILE_RELEASE_OPT_LEVEL=1
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/usr/local/cargo/git \
     --mount=type=cache,target=/app/target \
-    cargo build --release --jobs 8 && \
+    cargo build --release --locked --jobs 8 && \
     cp /app/target/release/laravel-rust-google-cloud /usr/local/bin/laravel-rust-google-cloud
 
 FROM debian:trixie-slim AS runtime

@@ -1,3 +1,5 @@
+use std::path::Path;
+
 use laravel::Application;
 use laravel::foundation::ApplicationBuilder;
 
@@ -6,7 +8,7 @@ pub fn create() -> Application {
 }
 
 pub fn configure() -> ApplicationBuilder {
-    crate::configure()
+    let mut builder = crate::configure()
         .for_testing(env!("CARGO_MANIFEST_DIR"))
         .with_envs([
             ("APP_ENV", "testing"),
@@ -25,5 +27,28 @@ pub fn configure() -> ApplicationBuilder {
             ("SMS_SENDER", "log"),
             ("WORKFLOW_STORE", "memory"),
         ])
-        .refresh_database()
+        .refresh_database();
+
+    if !has_google_cloud_project() {
+        builder = builder.with_env("GOOGLE_CLOUD_PROJECT", "test-project");
+    }
+
+    builder
+}
+
+fn has_google_cloud_project() -> bool {
+    if std::env::var("GOOGLE_CLOUD_PROJECT").is_ok_and(|value| !value.trim().is_empty()) {
+        return true;
+    }
+
+    [".env.testing", ".env"].iter().any(|file| {
+        let path = Path::new(env!("CARGO_MANIFEST_DIR")).join(file);
+        std::fs::read_to_string(path).is_ok_and(|contents| {
+            contents.lines().any(|line| {
+                line.trim()
+                    .strip_prefix("GOOGLE_CLOUD_PROJECT=")
+                    .is_some_and(|value| !value.trim().trim_matches('"').is_empty())
+            })
+        })
+    })
 }

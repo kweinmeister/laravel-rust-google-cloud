@@ -67,7 +67,7 @@ Authentication to Google Cloud uses ADC exclusively—no API keys or service acc
 ## Testing & Linting
 
 ```bash
-# Unit & HTTP feature tests (20 tests, offline)
+# Unit & HTTP feature tests (22 tests, offline)
 cargo test
 
 # Opt-in live Gemini integration test (requires ADC + GOOGLE_CLOUD_PROJECT)
