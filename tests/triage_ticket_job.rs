@@ -69,7 +69,7 @@ async fn triage_job_routes_hallucinated_enum_values_to_needs_review(app: Applica
     let ticket = Ticket::factory().create().await?;
 
     app.swap_as::<dyn TicketTriager>(FakeTriager::returning(
-        r#"{"priority":"super_duper_urgent","category":"security","summary":"Invalid enum test."}"#,
+        r#"{"priority":"critical","category":"security","summary":"Invalid enum test."}"#,
     ));
 
     app.job(TriageTicket { ticket: ticket.clone() })
