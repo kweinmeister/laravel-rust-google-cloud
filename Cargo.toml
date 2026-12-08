@@ -1,0 +1,38 @@
+[package]
+name = "laravel-rust-google-cloud"
+version = "0.1.0"
+description = "Reference Laravel for Rust API on Google Cloud (Cloud Run, AlloyDB/PostgreSQL, and Gemini)"
+license = "Apache-2.0"
+edition = "2024"
+rust-version = "1.99"
+publish = false
+
+# Keep `app` as the library name when renaming the package.
+[lib]
+name = "app"
+
+[dependencies]
+async-trait = "0.1"
+google-cloud-aiplatform-v1 = { version = "1", default-features = false, features = ["default-rustls-provider", "prediction-service"] }
+laravel-rust = { version = "0.2", features = ["database-sqlite", "database-postgres"] }
+mimalloc = "0.1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+tracing = "0.1"
+
+# Line tables keep panic and backtrace locations while making builds faster and binaries smaller.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+perf = { level = "deny", priority = -1 }
+redundant_clone = "deny"
+needless_collect = "deny"
+large_enum_variant = "deny"

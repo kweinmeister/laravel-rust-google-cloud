@@ -1,0 +1,19 @@
+# Rust
+/target
+
+# Local environment & credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*-key.json
+service-account*.json
+/.cargo/config.local.toml
+
+# Local database & OS files
+database/*.sqlite*
+.DS_Store
+
+# Third-party agent skills (keep project-specific .agents/rules/ tracked)
+/.agents/skills/

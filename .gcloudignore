@@ -1,0 +1,3 @@
+# Reuse Docker build context exclusions so Cloud Build / Cloud Run --source uploads stay minimal and secret-free.
+#!include:.dockerignore
+.dockerignore
