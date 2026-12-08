@@ -1,0 +1,27 @@
+use laravel::foundation::ApplicationBuilder;
+use laravel::{Application, model};
+
+use crate::models::User;
+use crate::routes;
+
+laravel::db::migrations!(fn migrations = "database/migrations");
+
+pub fn configure() -> ApplicationBuilder {
+    Application::configure()
+        .with_migrations(migrations())
+        .with_schema(laravel::db::schema!("database/schema"))
+        .with_auth(|auth, _| {
+            auth.session::<model::Users<User>>();
+        })
+        .with_routing(|routing, _| {
+            routing.api(routes::api::routes).health("/up");
+        })
+        .with_middleware(|middleware, _| {
+            // Cloud Run's load balancer overwrites client X-Forwarded-* headers before forwarding.
+            middleware.trust_proxies(["*"]);
+        })
+}
+
+pub fn create() -> Application {
+    configure().create()
+}
